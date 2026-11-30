@@ -24,7 +24,6 @@ CODE="$ROOT/.code/ledger-numeric-fix-v1"
 PARENT="$ROOT/results/reference_ledger_tr5cCD"
 R="$ROOT/results/reference_ledger_compute_${SLURM_JOB_ID}"
 PY="$ROOT/.venv-ml-cpu-py39/bin/python"
-REV="17291121ebe4b6b6105cec743e6922383c6ff430"
 
 unset PYTHONPATH PYTHONHOME
 unset OMP_PROC_BIND OMP_PLACES GOMP_CPU_AFFINITY KMP_AFFINITY
@@ -37,8 +36,33 @@ trap 'RC=$?; if (( RC != 0 )); then echo "COMPUTE_RECOVERY_FAILED: exit=$RC RUN=
 echo "COMPUTE_HOST: $(hostname) SLURM_NODE: $SLURMD_NODENAME JOB: $SLURM_JOB_ID"
 echo "RUN: $R"
 test -x "$PY"
-test "$(git -C "$CODE" rev-parse HEAD)" = "$REV"
-test -z "$(git -C "$CODE" status --porcelain)"
+# Verify the two files actually used, without requiring the git executable.
+"$PY" - "$CODE" <<'VERIFY_CODE'
+import hashlib
+import sys
+from pathlib import Path
+
+code = Path(sys.argv[1])
+expected = {
+    "scripts/ledger_numeric_recovery.py":
+        "abb4275faeb8bfcdfc0544fd3c80445f17b33b56",
+    "src/hydrocast/ledger.py":
+        "20195c3aa60b3c683a4a80440ac7b4da71451bca",
+}
+for relative, wanted in expected.items():
+    path = code / relative
+    if path.is_symlink() or not path.is_file():
+        raise SystemExit("Missing file or unexpected symlink: " + str(path))
+    data = path.read_bytes()
+    actual = hashlib.sha1(
+        b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+    ).hexdigest()
+    if actual != wanted:
+        raise SystemExit("Source fingerprint mismatch: " + str(path))
+    print("SOURCE_FILE_VERIFIED:", relative, flush=True)
+print("CODE_VERIFIED_WITHOUT_GIT", flush=True)
+VERIFY_CODE
+
 test -d "$PARENT/raw"
 sha256sum -c "$PARENT/software_SHA256SUMS.txt"
 # A job-specific directory: never change a shared latest-run pointer or the old lock.
@@ -71,6 +95,8 @@ for name, values in [('pilot_tasks.txt', pilots), ('remaining_tasks.txt', rest)]
     (r / name).write_text(''.join(f'{i}\n' for i in values))
 (r / 'workers.txt').write_text(str(min(8, cpus)) + '\n')
 (r / 'compute_execution.json').write_text(json.dumps({
+    'source_verification': 'pinned-content-blobs-without-git',
+    'numeric_helper_revision': '17291121ebe4b6b6105cec743e6922383c6ff430',
     'job_id': os.environ['SLURM_JOB_ID'], 'host': socket.gethostname(),
     'workers': min(8, cpus), 'allocated_cpus': cpus,
     'parent_run': a['parent_run'], 'job_specific_outputs': True,
