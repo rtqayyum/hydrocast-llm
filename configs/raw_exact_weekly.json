@@ -1,0 +1,27 @@
+{
+  "schema_version": "raw-exact-weekly-v1",
+  "core_constituents": ["TEMP", "EC", "pH", "DO", "NO3N", "NO2N", "TP", "TRP", "TSS", "TN"],
+  "station_buckets": 32,
+  "chunk_rows": 250000,
+  "source_allowlist": ["WQP", "GEMSTAT", "WATERBASE", "IWRMC", "CNEMC", "Camels-CH-Chem", "UK-EA"],
+  "source_policy_scope": "Reuse the earlier raw-exact core source subset. This is an eligibility policy, not legal approval. Other sources remain in raw ledgers and exclusion accounting.",
+  "unit_aliases": [
+    {"constituent": "TEMP", "source": "UK-EA", "raw_unit": "cel", "target_unit": "deg C"},
+    {"constituent": "EC", "source": "UK-EA", "raw_unit": "us/cm", "target_unit": "uS/cm"},
+    {"constituent": "pH", "source": "UK-EA", "raw_unit": "phunits", "target_unit": "pH"}
+  ],
+  "unit_policy": "Exact local target-unit matches and the three previously reviewed factor-one aliases only; no chemical-basis inference.",
+  "physical_limits": "Local wq_variable_list.csv plausible_min/plausible_max; no fitted IQR or statistical filtering",
+  "daily_policy": "Reject a station-constituent day if any mapped/date-valid raw row fails the exact-record rules",
+  "duplicate_policy": "Collapse identical source+station+day+original-unit+numeric-value+qualifier+detection-limit signatures. Preserve representative raw-row IDs; do not merge across providers.",
+  "reporting_delay_days": 7,
+  "history_bins": 12,
+  "min_observed_history_bins": 3,
+  "max_observation_age_days": 28,
+  "week_anchor": "1980-01-07",
+  "week_closed": "right",
+  "start_date": null,
+  "end_date": null,
+  "fit_or_score_models": false,
+  "source_permissions_approved": false
+}
