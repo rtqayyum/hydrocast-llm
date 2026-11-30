@@ -1,7 +1,7 @@
 name: HydroCast software checks
 on:
   push:
-    branches: [main]
+    branches: [main, reference-weekly-v1]
   pull_request:
 permissions:
   contents: read
@@ -16,5 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Validate Bash, Python, synthetic unit tests, and path safety
-        run: bash scripts/validate_local.sh
+      - name: Install metadata-test dependencies
+        run: python -m pip install numpy==1.26.4 pandas==2.2.3
+      - name: Validate legacy and full-history software
+        run: |
+          bash scripts/validate_local.sh
+          bash -n scripts/submit_reference_history.sh
+          bash -n scripts/report_reference_history.sh
