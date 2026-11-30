@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "raw_directory": "data/raw/full/yoda_original/original",
+  "start_date": null,
+  "end_date": null,
+  "expected_constituents": 100,
+  "chunk_rows": 500000,
+  "primary_constituents": ["TEMP", "EC", "pH", "DO", "NO3N", "NO2N", "TP", "TRP", "TSS", "TN"],
+  "week_anchor": "1980-01-07",
+  "week_convention": "right_closed; anchor is a coordinate origin, not a date cutoff",
+  "region_level": 4,
+  "parent_inference_from_digits": false,
+  "value_reconstruction_in_this_stage": false,
+  "training_in_this_stage": false
+}
