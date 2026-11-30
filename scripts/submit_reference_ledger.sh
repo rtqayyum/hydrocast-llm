@@ -31,6 +31,8 @@ if r.parent != root / 'results' or not (r / 'code/run.sbatch').is_file():
     raise SystemExit('Resume requires an existing PROJECT/results ledger run')
 if (r / 'summary.json').exists():
     raise SystemExit('Ledger already complete; nothing submitted')
+if 'python-float-cache-roundtrip-v1' not in (r / 'code/ledger.py').read_text():
+    raise SystemExit('Legacy cache-parser run: use submit_ledger_numeric_recovery.sh; do not rescan')
 PY
     sha256sum -c "$R/software_SHA256SUMS.txt"
 else
@@ -51,7 +53,7 @@ print('LEDGER_SOURCE_RUNS_VERIFIED')
 PY
     R=$(mktemp -d "$ROOT/results/reference_ledger_XXXXXX")
     mkdir "$R/code"
-    cp "$CODE/src/hydrocast/ledger.py" "$R/code/ledger.py"
+    "$PY" "$CODE/scripts/ledger_numeric_recovery.py" patch "$CODE/src/hydrocast/ledger.py" "$R/code/ledger.py"
     cp "$CODE/configs/raw_exact_weekly.json" "$R/code/config.json"
     cp "$CODE/hpc/reference_ledger.sbatch" "$R/code/run.sbatch"
     printf '%s\n' "$HISTORY" > "$R/history_run.txt"
