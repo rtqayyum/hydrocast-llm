@@ -6,7 +6,7 @@ ROOT="$HOME/hpc/hydrocast-llm"
 PY="$ROOT/.venv-hydrocast-dev-py39/bin/python"
 CLASSICAL="$ROOT/results/paper_baselines_3152331/paper_table_validation_overall.csv"
 DSET="$ROOT/results/reference_gpt2_water_3129357/dataset.json"
-REV="1502844c15b6fc72d6233869a2df8918b050930e"
+REV="2f0ce3bf9f6dc7f746f9e7026f55b04b2e23bd81"
 CODE="$ROOT/paper_neural_baselines/versions/$REV"
 MAX_PARALLEL="${HC_NEURAL_MAX_PARALLEL:-50}"
 [[ "$MAX_PARALLEL" =~ ^[0-9]+$ ]] && (( MAX_PARALLEL >= 1 && MAX_PARALLEL <= 50 )) || {
@@ -44,7 +44,7 @@ fetch() {
   [[ ! -e "$temp" ]] || rm -f "$temp"
 }
 fetch neural_baselines.py 'cba2e0926c03cb28893b6284deaadb1494c622adb0038c7082950e0b5cacb592'
-fetch paper_tables.py '9331f8184721ccc218e66eb58df411e1338897c412c43ff3c4b1fe8b2eeeedcb'
+fetch paper_tables.py '621a69ecfd65b5193fe2cd3c84ba0ad19016e0338e6fe577270d009ac2b7a1d6'
 fetch test_neural_baselines.py '0039343c2c7140c6672ba9050107a0b100092e35fc207eb5adecd410332e0f28'
 
 JOBS=(); RELEASED=0
@@ -75,7 +75,7 @@ S="$HC_N_SOURCE"
 [[ "$S" == "$ROOT/paper_neural_baselines/versions/$HC_N_REV" ]]
 for ITEM in \
   'neural_baselines.py:cba2e0926c03cb28893b6284deaadb1494c622adb0038c7082950e0b5cacb592' \
-  'paper_tables.py:9331f8184721ccc218e66eb58df411e1338897c412c43ff3c4b1fe8b2eeeedcb' \
+  'paper_tables.py:621a69ecfd65b5193fe2cd3c84ba0ad19016e0338e6fe577270d009ac2b7a1d6' \
   'test_neural_baselines.py:0039343c2c7140c6672ba9050107a0b100092e35fc207eb5adecd410332e0f28'; do
   FILE="${ITEM%%:*}";DIGEST="${ITEM#*:}"
   [[ "$(sha256sum "$S/$FILE" | awk '{print $1}')" == "$DIGEST" ]] || {
