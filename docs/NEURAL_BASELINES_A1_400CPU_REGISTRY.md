@@ -14,7 +14,7 @@
 - Best / last / initial checkpoints, optimizer state for last and hashes preserved. Checkpoint replay and full-row count checked. No test results.
 - Resources: independent Slurm longq array, one eight-CPU task per fit; default max concurrent tasks 50 (max **400 allocated CPUs**). Slurm admission limits, memory, other user jobs, and scheduling may reduce actual concurrency. All jobs on compute nodes, no changes or cancellations to GPU jobs.
 - The classical-only LaTeX and HTML Table 1 jobs start independently of neural fitting; combined tables require successful completion of all 180 fits.
-- Manuscript tables report each constituent in its own units and metric columns. WMAPE is omitted for temperature and pH by the existing protocol; the headline table instead displays MAE, RMSE, and MSE skill against persistence.
+- Manuscript tables report each constituent in its own units and metric columns. WMAPE is omitted for temperature and pH by the existing protocol. The main paper table displays MAE, RMSE and WMAPE (N/A for those two constituents); a separate supplementary table displays MAE, RMSE and MSE skill against persistence.
 
 ## Scientific and computational limitations
 1. Full-row training and matching labels do not automatically prove that every comparator is equally competitive or equally tuned. Report fixed hyperparameters and compute budgets.
