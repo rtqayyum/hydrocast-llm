@@ -16,7 +16,8 @@ import statistics
 CORE = ("TEMP", "EC", "pH", "DO", "NO3N", "NO2N", "TP", "TRP", "TSS", "TN")
 NEURAL = ("LSTM", "GRU", "TemporalCNN", "TransformerEncoder", "MLP", "DLinearStyle")
 SEEDS = (42,123,2026)
-METRICS = ("mae","rmse","mse_skill")
+METRICS = ("mae","rmse","wmape_pct")
+LABELS = {"mae":"MAE", "rmse":"RMSE", "mse_skill":"MSE skill ↑", "wmape_pct":"WMAPE"}
 CLASSICAL_NAMES = {"persistence":"Persistence", "training_station_median":"Station median",
    "historical_average_12":"Historical mean (12 bins)", "arima_100_conditional_ls":"AR(1), conditional LS",
    "ols_pooled":"OLS", "ridge_pooled":"Ridge", "linear_svr_pooled":"Linear SVR",
@@ -120,6 +121,7 @@ def fmt(x,field):
     if x in (None,""):return "—"
     number=float(x)
     if field=="mse_skill":return f"{100*number:.1f}%"
+    if field=="wmape_pct":return f"{number:.1f}%"
     if abs(number)>=1000:return f"{number:,.1f}"
     if abs(number)>=10:return f"{number:.2f}"
     if abs(number)>=1:return f"{number:.3f}"
@@ -155,7 +157,8 @@ def render_one(rows, group, out_prefix):
     page.append('<p><small>Measured A1 2015–2019 validation only; best values bolded within displayed models. Per-constituent physical units; RMSE cannot be averaged across constituents. Neural entries show 3-seed means, when available. No protected test results.</small></p><div class="wrap"><table><thead><tr><th rowspan="2">Method</th>')
     for c in group:page.append(f'<th colspan="3">{html.escape(c)}</th>')
     page.append('</tr><tr>')
-    for c in group:page.append('<th>MAE</th><th>RMSE</th><th>MSE skill ↑</th>')
+    for c in group:
+        for metric in METRICS: page.append('<th>'+html.escape(LABELS[metric])+'</th>')
     page.append('</tr></thead><tbody>')
     old_family=None
     for m in methods:
@@ -168,7 +171,7 @@ def render_one(rows, group, out_prefix):
                 value,winner=content(c,m,metric)
                 page.append('<td>'+('<strong>'+value+'</strong>' if winner else value)+'</td>')
         page.append('</tr>')
-    page.append('</tbody></table></div><footer>MAE and RMSE lower is better; MSE skill higher is better (relative to persistence). DLinearStyle is an explicitly labeled adaptation, not a claim of exact DLinear reproduction. Source: immutable A1 development metrics.</footer></body></html>')
+    page.append('</tbody></table></div><footer>MAE, RMSE and WMAPE lower is better where defined; MSE skill higher is better (relative to persistence). DLinearStyle is an explicitly labeled adaptation, not a claim of exact DLinear reproduction. Source: immutable A1 development metrics.</footer></body></html>')
     Path(str(out_prefix)+'.html').write_text(''.join(page),encoding='utf-8')
     # LaTex booktabs format with independent original table structure.
     tex=[r'\begin{sidewaystable}[p]',r'\centering',r'\scriptsize',
@@ -176,7 +179,7 @@ def render_one(rows, group, out_prefix):
          r'\begin{tabular}{l'+'rrr'*len(group)+'}',r'\toprule']
     tex.append('Method & '+' & '.join(r'\multicolumn{3}{c}{'+tex_escape(c)+'}' for c in group)+r' \\')
     tex.append(r'\cmidrule(lr){2-'+str(1+3*len(group))+'}')
-    tex.append(' & '+' & '.join([r'MAE & RMSE & MSE skill $\uparrow$']*len(group))+r' \\')
+    tex.append(' & '+' & '.join([' & '.join(tex_escape(LABELS[m]) for m in METRICS)]*len(group))+r' \\')
     tex.append(r'\midrule')
     old_family=None
     for m in methods:
@@ -215,6 +218,10 @@ def main():
     if panel:writecsv(out/'neural_validation_by_panel.csv',panel)
     for i,group in enumerate([CORE[:5],CORE[5:]]):
         render_one(rows,group,out/f'paper_table_part_{i+1}')
+    global METRICS
+    METRICS=("mae","rmse","mse_skill")
+    for i,group in enumerate([CORE[:5],CORE[5:]]):
+        render_one(rows,group,out/f'paper_table_skill_supplement_part_{i+1}')
     meta=dict(status="manuscript_tables_ready",data_split="A1_validation_2015_2019",
          test_evaluation=False,neural_complete=bool(args.neural_run),
          classical_methods=sorted({r['model'] for r in classical}),
